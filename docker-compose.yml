@@ -1,0 +1,33 @@
+# Optional PostgreSQL for FinPilot AI.
+# The app ships defaulting to SQLite (zero setup). Use this only if you want the
+# full PostgreSQL experience described in the brief.
+#
+#   1) docker compose up -d
+#   2) cd server && npm run db:use:postgres
+#   3) set DATABASE_URL in server/.env to the value below
+#   4) npm run db:setup -w server
+#
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: finpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finpilot
+      POSTGRES_PASSWORD: finpilot
+      POSTGRES_DB: finpilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - finpilot_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finpilot -d finpilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  finpilot_pgdata:
+# DATABASE_URL="postgresql://finpilot:finpilot@localhost:5432/finpilot?schema=public"

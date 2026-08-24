@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────
+   FinPilot AI — theme tokens
+   Dark-first (deep navy / near-black) with electric blue, violet
+   and cyan accents. Light mode is a full override under :root.
+   ───────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Light theme (fallback / optional light mode) */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 217 91% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 94%;
+    --secondary-foreground: 222 47% 16%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 215 16% 42%;
+    --accent: 210 40% 92%;
+    --accent-foreground: 222 47% 16%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 217 91% 55%;
+
+    --success: 160 84% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 46%;
+    --warning-foreground: 30 60% 10%;
+    --info: 189 94% 38%;
+    --info-foreground: 0 0% 100%;
+
+    --brand-blue: 217 91% 55%;
+    --brand-violet: 258 88% 62%;
+    --brand-cyan: 189 94% 45%;
+
+    --radius: 0.9rem;
+  }
+
+  .dark {
+    --background: 226 44% 5%;
+    --foreground: 210 40% 98%;
+
+    --card: 224 42% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 46% 7%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 223 30% 15%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 223 28% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 223 30% 17%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 223 30% 17%;
+    --input: 223 30% 18%;
+    --ring: 217 91% 60%;
+
+    --success: 160 84% 42%;
+    --success-foreground: 160 60% 8%;
+    --warning: 38 92% 52%;
+    --warning-foreground: 30 70% 8%;
+    --info: 189 94% 52%;
+    --info-foreground: 200 80% 8%;
+
+    --brand-blue: 217 91% 62%;
+    --brand-violet: 258 90% 68%;
+    --brand-cyan: 189 94% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Numeric/tabular data uses the mono face for crisp alignment. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+}
+
+@layer components {
+  /* Glassmorphism surface used by cards, sidebar, modals. */
+  .glass {
+    @apply bg-card/70 backdrop-blur-xl border border-white/5;
+  }
+  .dark .glass {
+    @apply bg-card/60 border-white/[0.06];
+  }
+
+  .glass-strong {
+    @apply bg-card/85 backdrop-blur-2xl border border-white/10;
+  }
+
+  /* Gradient text for headlines / brand marks. */
+  .text-gradient {
+    @apply bg-brand-gradient bg-clip-text text-transparent;
+  }
+
+  /* Subtle focus ring consistent across interactive elements. */
+  .focus-ring {
+    @apply outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Ambient aurora blobs for hero / auth backgrounds. */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slim, themed scrollbars. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+  background-clip: content-box;
+}
+
+/* Respect reduced-motion: neutralize animations & transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

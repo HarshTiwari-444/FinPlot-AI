@@ -1,0 +1,138 @@
+// ─────────────────────────────────────────────────────────────────────────
+// FinPilot AI — Prisma schema
+//
+// DUAL-MODE: the datasource provider below defaults to "sqlite" so the app
+// runs with zero setup. Switch to PostgreSQL with:  npm run db:use:postgres
+// (this rewrites the provider line — see scripts/use-db.mjs).
+//
+// The schema is intentionally written to be identical on BOTH engines:
+//   • no Prisma `enum` (SQLite has no native enums) — we use String + Zod
+//     validation in the app layer instead
+//   • no provider-specific column types (`@db.*`)
+//   • money stored as Float (rupees); aggregations round consistently
+// ─────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  name         String
+  avatarUrl    String?
+
+  // Settings (kept on the user for a single-round-trip profile load)
+  currency           String  @default("INR")
+  theme              String  @default("dark") // "dark" | "light" | "system"
+  notifyBudgetAlerts Boolean @default(true)
+  notifyAnomalies    Boolean @default(true)
+  aiAutoCategorize   Boolean @default(true)
+
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+  budgets      Budget[]
+  insights     AIInsight[]
+  chatMessages ChatMessage[]
+  dashboard    DashboardPreference?
+
+  @@index([email])
+}
+
+model Category {
+  id        String  @id @default(cuid())
+  name      String  @unique // Food, Shopping, Transport, ...
+  icon      String // emoji used across the UI
+  color     String // hex used for charts
+  type      String  @default("EXPENSE") // "INCOME" | "EXPENSE" | "BOTH"
+  isSystem  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  transactions Transaction[]
+  budgets      Budget[]
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  userId        String
+  categoryId    String
+  type          String // "INCOME" | "EXPENSE"
+  amount        Float // positive value in rupees
+  description   String
+  date          DateTime
+  paymentMethod String   @default("UPI") // UPI | Card | Cash | NetBanking | Wallet
+  isDemo        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@index([userId, date])
+  @@index([userId, categoryId])
+  @@index([userId, type])
+}
+
+model Budget {
+  id         String   @id @default(cuid())
+  userId     String
+  categoryId String
+  amount     Float // monthly limit in rupees
+  period     String   @default("MONTHLY")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([userId, categoryId])
+  @@index([userId])
+}
+
+model AIInsight {
+  id             String   @id @default(cuid())
+  userId         String
+  type           String // "spending" | "saving" | "budget" | "positive" | "anomaly"
+  severity       String // "info" | "success" | "warning" | "danger"
+  title          String
+  message        String
+  recommendation String?
+  category       String?
+  metric         Float?
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ChatMessage {
+  id           String   @id @default(cuid())
+  userId       String
+  role         String // "user" | "assistant"
+  content      String
+  usedFallback Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model DashboardPreference {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  layout    String // JSON string: [{ id, hidden, span }]
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

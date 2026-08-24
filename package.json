@@ -1,0 +1,29 @@
+{
+  "name": "finpilot-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinPilot AI — Intelligent Personal Finance Controller. Turn your money data into smarter financial decisions.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "setup": "npm run db:setup -w server",
+    "db:setup": "npm run db:setup -w server",
+    "db:use:postgres": "npm run db:use:postgres -w server",
+    "db:use:sqlite": "npm run db:use:sqlite -w server",
+    "seed": "npm run seed -w server",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}
